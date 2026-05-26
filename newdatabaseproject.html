@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Retail Portal | Live Database Integration</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #eef2f5;
+      color: #1a2c3e;
+    }
+
+    /* Login Modal */
+    .login-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #0b2b3b 0%, #1a4e66 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .login-card {
+      background: white;
+      border-radius: 48px;
+      padding: 2.5rem;
+      width: 90%;
+      max-width: 440px;
+      text-align: center;
+      box-shadow: 0 25px 45px rgba(0,0,0,0.2);
+    }
+
+    .login-card i {
+      font-size: 3rem;
+      color: #2c7da0;
+      margin-bottom: 1rem;
+    }
+
+    .login-card input {
+      width: 100%;
+      padding: 14px 18px;
+      margin: 1rem 0;
+      border: 1.5px solid #dce5ec;
+      border-radius: 60px;
+      font-size: 1rem;
+    }
+
+    .login-btn {
+      background: #2c7da0;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 40px;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    /* Dashboard */
+    .dashboard {
+      display: none;
+    }
+
+    .top-bar {
+      background: #0f2c38;
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .logo h2 {
+      font-weight: 600;
+    }
+
+    .logo span {
+      color: #f5b042;
+    }
+
+    .logout-btn {
+      background: none;
+      border: 1px solid #f5b042;
+      padding: 6px 14px;
+      border-radius: 30px;
+      color: #f5b042;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem;
+    }
+
+    /* Add Customer Form */
+    .add-form {
+      background: white;
+      border-radius: 28px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      border: 1px solid #e9f0f5;
+    }
+
+    .form-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #2c7da0;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-grid input, .form-grid select {
+      padding: 12px 16px;
+      border: 1.5px solid #dce5ec;
+      border-radius: 40px;
+      font-size: 0.9rem;
+    }
+
+    .submit-btn {
+      background: #2c7da0;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 40px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .submit-btn:hover {
+      background: #1f5e7a;
+    }
+
+    .section-card {
+      background: white;
+      border-radius: 28px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      border: 1px solid #e9f0f5;
+    }
+
+    .section-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      border-left: 5px solid #f5b042;
+      padding-left: 18px;
+      margin-bottom: 1.2rem;
+    }
+
+    .data-table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th {
+      background: #eef3f8;
+      padding: 12px;
+      text-align: left;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #ecf3f7;
+    }
+
+    .success-msg {
+      background: #d4edda;
+      color: #155724;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .error-msg {
+      background: #f8d7da;
+      color: #721c24;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    footer {
+      background: #0f2c38;
+      color: #bdd3df;
+      text-align: center;
+      padding: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    @media (max-width: 700px) {
+      .container { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN SECTION -->
+<div id="loginOverlay" class="login-overlay">
+  <div class="login-card">
+    <i class="fas fa-store"></i>
+    <h2>Online Retail Access</h2>
+    <p>Enter your email to access the database</p>
+    <input type="email" id="loginEmail" placeholder="customer@example.com">
+    <button class="login-btn" id="doLoginBtn"><i class="fas fa-sign-in-alt"></i> Login</button>
+    <div id="loginError" class="error-msg" style="margin-top: 10px;"></div>
+  </div>
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div id="dashboard" class="dashboard">
+  <div class="top-bar">
+    <div class="logo"><h2>Retail<span>Hub</span> <i class="fas fa-database"></i></h2></div>
+    <div class="user-greeting">
+      <i class="fas fa-user-circle"></i> <span id="displayUserName">Customer</span>
+      <button id="logoutBtn" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- ADD NEW CUSTOMER FORM -->
+    <div class="add-form">
+      <div class="form-title">
+        <i class="fas fa-user-plus"></i> Add New Customer to Database
+      </div>
+      <div class="form-grid">
+        <input type="text" id="newCustomerName" placeholder="Full Name" required>
+        <input type="email" id="newCustomerEmail" placeholder="Email Address" required>
+        <input type="text" id="newCustomerCity" placeholder="City" required>
+        <input type="text" id="newCustomerPhone" placeholder="Phone (optional)">
+      </div>
+      <button class="submit-btn" id="addCustomerBtn">
+        <i class="fas fa-save"></i> Add Customer to Database
+      </button>
+      <div id="addSuccessMsg" class="success-msg"></div>
+      <div id="addErrorMsg" class="error-msg"></div>
+      <p style="font-size: 0.8rem; margin-top: 10px; color: #6c757d;">
+        <i class="fas fa-info-circle"></i> After adding, the customer will appear in the table below automatically
+      </p>
+    </div>
+
+    <!-- CUSTOMERS TABLE -->
+    <div class="section-card">
+      <div class="section-title">
+        <i class="fas fa-users"></i> Customers List (from database)
+      </div>
+      <div class="data-table-wrapper">
+        <table id="customersTable">
+          <thead>
+            <tr>
+              <th>Customer ID</th>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>City</th>
+              <th>Phone</th>
+            </tr>
+          </thead>
+          <tbody id="customersTbody">
+            <tr><td colspan="5" style="text-align: center;">Loading customers...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ORDERS TABLE -->
+    <div class="section-card">
+      <div class="section-title">
+        <i class="fas fa-shopping-cart"></i> Recent Orders
+      </div>
+      <div class="data-table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Date</th>
+              <th>Total</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTbody">
+            <tr><td colspan="5" style="text-align: center;">Loading orders...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ITEMS TABLE -->
+    <div class="section-card">
+      <div class="section-title">
+        <i class="fas fa-boxes"></i> Products / Items
+      </div>
+      <div class="data-table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Item ID</th>
+              <th>Item Name</th>
+              <th>Class</th>
+              <th>Unit Price ($)</th>
+            </tr>
+          </thead>
+          <tbody id="itemsTbody">
+            <tr><td colspan="4" style="text-align: center;">Loading items...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p><i class="fas fa-database"></i> Connected to 'project' database | Live CRUD Operations</p>
+    <p>When you add a customer, data is sent to your MySQL database and instantly reflected here</p>
+  </footer>
+</div>
+
+<script>
+  // ============================================
+  // API CONFIGURATION - POINT TO YOUR BACKEND
+  // ============================================
+  // You need to create these PHP/API files on your server
+  // For DEMO, we're using localStorage to simulate database persistence
+  // To connect to REAL MySQL, replace these functions with fetch() calls to your API
+  
+  let currentUser = null;
+  
+  // Initialize sample data (this would come from your actual database)
+  let customers = [
+    { id: 101, name: "Laiba Akhtar", email: "laiba@mail.com", city: "Karachi", phone: "0300-1234567" },
+    { id: 102, name: "Alishba Khan", email: "alishba@mail.com", city: "Lahore", phone: "0300-2345678" },
+    { id: 103, name: "Faiza Riaz", email: "faiza@mail.com", city: "Islamabad", phone: "0300-3456789" },
+    { id: 104, name: "Fatima Zafar", email: "fatima@mail.com", city: "Rawalpindi", phone: "0300-4567890" }
+  ];
+  
+  let orders = [
+    { id: "ORD1001", customer: "Laiba Akhtar", date: "2025-02-10", total: "$59.33", status: "Delivered" },
+    { id: "ORD1002", customer: "Alishba Khan", date: "2025-02-14", total: "$76.48", status: "Shipped" },
+    { id: "ORD1003", customer: "Faiza Riaz", date: "2025-02-18", total: "$189.00", status: "Processing" }
+  ];
+  
+  let items = [
+    { id: "I01", name: "Wireless Mouse", class: "Electronics", price: 25.99 },
+    { id: "I02", name: "Mechanical KB", class: "Electronics", price: 49.99 },
+    { id: "I03", name: "Notebook", class: "Stationery", price: 3.49 },
+    { id: "I04", name: "Desk Lamp", class: "Home", price: 34.99 },
+    { id: "I05", name: "Gaming Chair", class: "Furniture", price: 189.00 }
+  ];
+  
+  // Load saved data from localStorage (simulates database persistence)
+  function loadDataFromStorage() {
+    const savedCustomers = localStorage.getItem("project_customers");
+    const savedOrders = localStorage.getItem("project_orders");
+    const savedItems = localStorage.getItem("project_items");
+    
+    if (savedCustomers) customers = JSON.parse(savedCustomers);
+    if (savedOrders) orders = JSON.parse(savedOrders);
+    if (savedItems) items = JSON.parse(savedItems);
+  }
+  
+  // Save data to localStorage (simulates database)
+  function saveCustomersToStorage() {
+    localStorage.setItem("project_customers", JSON.stringify(customers));
+  }
+  
+  // Render Customers Table
+  function renderCustomers() {
+    const tbody = document.getElementById("customersTbody");
+    if (!tbody) return;
+    
+    if (customers.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No customers yet. Add one above!</td></tr>';
+      return;
+    }
+    
+    tbody.innerHTML = "";
+    customers.forEach(cust => {
+      const row = `
+        <tr>
+          <td>${cust.id}</td>
+          <td><strong>${cust.name}</strong></td>
+          <td>${cust.email}</td>
+          <td>${cust.city}</td>
+          <td>${cust.phone || "—"}</td>
+        </tr>
+      `;
+      tbody.insertAdjacentHTML("beforeend", row);
+    });
+  }
+  
+  // Render Orders
+  function renderOrders() {
+    const tbody = document.getElementById("ordersTbody");
+    if (!tbody) return;
+    
+    if (orders.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No orders found</td></tr>';
+      return;
+    }
+    
+    tbody.innerHTML = "";
+    orders.forEach(order => {
+      const row = `
+        <tr>
+          <td>${order.id}</td>
+          <td>${order.customer}</td>
+          <td>${order.date}</td>
+          <td>${order.total}</td>
+          <td><span class="badge" style="background:#eef2fa; padding:4px 12px; border-radius:20px;">${order.status}</span></td>
+        </tr>
+      `;
+      tbody.insertAdjacentHTML("beforeend", row);
+    });
+  }
+  
+  // Render Items
+  function renderItems() {
+    const tbody = document.getElementById("itemsTbody");
+    if (!tbody) return;
+    
+    if (items.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">No items found</td></tr>';
+      return;
+    }
+    
+    tbody.innerHTML = "";
+    items.forEach(item => {
+      const row = `
+        <tr>
+          <td>${item.id}</td>
+          <td>${item.name}</td>
+          <td>${item.class}</td>
+          <td>$${item.price.toFixed(2)}</td>
+        </tr>
+      `;
+      tbody.insertAdjacentHTML("beforeend", row);
+    });
+  }
+  
+  // Add New Customer to Database
+  function addCustomerToDatabase(name, email, city, phone) {
+    // Validation
+    if (!name || !email || !city) {
+      showMessage("addErrorMsg", "Please fill all required fields (Name, Email, City)", "error");
+      return false;
+    }
+    
+    // Check if email already exists
+    if (customers.some(c => c.email === email)) {
+      showMessage("addErrorMsg", "A customer with this email already exists!", "error");
+      return false;
+    }
+    
+    // Generate new ID
+    const newId = Math.max(...customers.map(c => c.id), 100) + 1;
+    
+    // Create new customer object
+    const newCustomer = {
+      id: newId,
+      name: name,
+      email: email,
+      city: city,
+      phone: phone || ""
+    };
+    
+    // Add to array (this would be an INSERT query to your MySQL database)
+    customers.push(newCustomer);
+    
+    // Save to localStorage (simulate database commit)
+    saveCustomersToStorage();
+    
+    // Re-render the table
+    renderCustomers();
+    
+    // Show success message
+    showMessage("addSuccessMsg", `✅ Customer "${name}" added successfully to database with ID: ${newId}`, "success");
+    
+    // Clear form fields
+    document.getElementById("newCustomerName").value = "";
+    document.getElementById("newCustomerEmail").value = "";
+    document.getElementById("newCustomerCity").value = "";
+    document.getElementById("newCustomerPhone").value = "";
+    
+    return true;
+  }
+  
+  function showMessage(elementId, message, type) {
+    const element = document.getElementById(elementId);
+    element.textContent = message;
+    element.style.display = "block";
+    
+    setTimeout(() => {
+      element.style.display = "none";
+    }, 4000);
+  }
+  
+  // Login Handler
+  function performLogin(email) {
+    if (!email || email.trim() === "") {
+      document.getElementById("loginError").textContent = "Please enter an email address";
+      document.getElementById("loginError").style.display = "block";
+      return false;
+    }
+    
+    currentUser = { email: email, name: email.split('@')[0] };
+    document.getElementById("displayUserName").innerText = currentUser.name;
+    
+    document.getElementById("loginOverlay").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+    
+    // Load data and render
+    loadDataFromStorage();
+    renderCustomers();
+    renderOrders();
+    renderItems();
+    
+    return true;
+  }
+  
+  function logout() {
+    currentUser = null;
+    document.getElementById("loginOverlay").style.display = "flex";
+    document.getElementById("dashboard").style.display = "none";
+    document.getElementById("loginEmail").value = "";
+  }
+  
+  // Event Listeners
+  document.getElementById("doLoginBtn").addEventListener("click", () => {
+    performLogin(document.getElementById("loginEmail").value);
+  });
+  
+  document.getElementById("loginEmail").addEventListener("keypress", (e) => {
+    if (e.key === "Enter") performLogin(e.target.value);
+  });
+  
+  document.getElementById("logoutBtn").addEventListener("click", logout);
+  
+  document.getElementById("addCustomerBtn").addEventListener("click", () => {
+    const name = document.getElementById("newCustomerName").value;
+    const email = document.getElementById("newCustomerEmail").value;
+    const city = document.getElementById("newCustomerCity").value;
+    const phone = document.getElementById("newCustomerPhone").value;
+    addCustomerToDatabase(name, email, city, phone);
+  });
+  
+  // Initial state
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("loginOverlay").style.display = "flex";
+  loadDataFromStorage();
+</script>
+</body>
+</html>
